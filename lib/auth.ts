@@ -1,9 +1,12 @@
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
   id: string;
   name: string;
+  // false = sudah login, tapi belum memasukkan kode undangan
+  isMember: boolean;
 };
 
 // Mengambil user yang sedang login beserta namanya dari tabel profiles.
@@ -16,11 +19,23 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const userId = data?.claims?.sub;
   if (!userId) return null;
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
-    .select("id, name")
+    .select("id, name, member:members ( user_id )")
     .eq("id", userId)
     .single();
 
-  return profile ?? null;
+  // Jangan dianggap "belum login": user akan bolak-balik antara / dan /login
+  if (error) throw new Error(`Gagal memuat profil: ${error.message}`);
+
+  return { id: profile.id, name: profile.name, isMember: profile.member !== null };
 });
+
+// Dipakai di halaman yang hanya untuk anggota. Ini untuk mengarahkan user;
+// datanya sendiri dijaga Row Level Security di database.
+export async function requireMember(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!user.isMember) redirect("/join");
+  return user;
+}

@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { signOut } from "@/app/auth/actions";
-import { getCurrentUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 
 const MENU = [
   { href: "/", label: "Jadwal" },
@@ -45,8 +44,7 @@ export function Header({ active }: Props) {
 }
 
 async function UserMenu() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireMember();
 
   return (
     <div className="flex min-w-0 items-center gap-3 text-sm">

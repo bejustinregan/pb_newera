@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { getFinishedSessions } from "@/lib/sessions";
 import { Header } from "@/app/components/header";
 import { card } from "@/app/sessions/ui";
@@ -24,8 +23,7 @@ export default function HistoryPage() {
 }
 
 async function History() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireMember();
 
   return <HistoryList sessions={await getFinishedSessions()} userId={user.id} />;
 }

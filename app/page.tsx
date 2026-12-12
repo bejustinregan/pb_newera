@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { getActiveSession } from "@/lib/sessions";
 import { todayInJakarta } from "@/lib/format";
 import { Header } from "@/app/components/header";
@@ -21,8 +20,7 @@ export default function Home() {
 }
 
 async function Schedule() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireMember();
 
   const session = await getActiveSession();
   if (!session) {
