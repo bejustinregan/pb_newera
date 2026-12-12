@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = {
@@ -6,8 +7,9 @@ export type CurrentUser = {
 };
 
 // Mengambil user yang sedang login beserta namanya dari tabel profiles.
-// Mengembalikan null kalau belum login.
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+// Mengembalikan null kalau belum login. Dibungkus cache() supaya dalam
+// satu request database hanya ditanya sekali walau dipanggil berkali-kali.
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
 
   const { data } = await supabase.auth.getClaims();
@@ -21,4 +23,4 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .single();
 
   return profile ?? null;
-}
+});

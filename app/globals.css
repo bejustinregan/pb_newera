@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  /* Scrollbar dan kontrol bawaan browser ikut mode gelap */
+  color-scheme: light dark;
   --background: #ffffff;
   --foreground: #171717;
 }
