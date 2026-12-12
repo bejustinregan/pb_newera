@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // "local": hanya perangkat ini yang keluar, perangkat lain tetap login
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
