@@ -49,3 +49,8 @@ export function formatRupiah(amount: number) {
 export function todayInJakarta() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
 }
+
+// Dibulatkan ke atas ke rupiah terdekat supaya total biaya pasti tertutup
+export function costPerPerson(totalCost: number, people: number) {
+  return Math.ceil(totalCost / people);
+}

@@ -21,3 +21,25 @@ export async function getActiveSession() {
 }
 
 export type ActiveSession = NonNullable<Awaited<ReturnType<typeof getActiveSession>>>;
+
+// Semua sesi yang sudah ditutup, yang terbaru di atas.
+export async function getFinishedSessions() {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("sessions")
+    .select(
+      `id, play_date, start_time, location, total_cost,
+       creator:profiles!sessions_created_by_fkey ( name ),
+       attendances ( user_id, joined_at, profile:profiles ( name ) )`,
+    )
+    .eq("status", "finished")
+    .order("play_date", { ascending: false })
+    .order("start_time", { ascending: false })
+    .order("joined_at", { referencedTable: "attendances", ascending: true });
+
+  if (error) throw new Error(`Gagal memuat history: ${error.message}`);
+  return data;
+}
+
+export type FinishedSession = Awaited<ReturnType<typeof getFinishedSessions>>[number];
