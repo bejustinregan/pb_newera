@@ -115,7 +115,7 @@ function Calendar({ value, min, onSelect }: CalendarProps) {
                 selected
                   ? "bg-emerald-600 font-medium text-white"
                   : "enabled:hover:bg-black/5 dark:enabled:hover:bg-white/10"
-              } ${isToday && !selected ? "font-semibold text-emerald-600" : ""}`}
+              } ${isToday && !selected ? "font-semibold text-emerald-400" : ""}`}
             >
               {i + 1}
             </button>

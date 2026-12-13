@@ -273,6 +273,36 @@ export type Database = {
           },
         ]
       }
+      tournaments: {
+        Row: {
+          created_at: string
+          scores: NonNullable<Json>
+          session_id: string
+          teams: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          scores?: NonNullable<Json>
+          session_id: string
+          teams: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          scores?: NonNullable<Json>
+          session_id?: string
+          teams?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournaments_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       leaderboard: {

@@ -82,7 +82,7 @@ export function SessionForm({ today, session, showBankReminder = false }: Props)
       {showBankReminder && (
         <p className="col-span-2 text-sm opacity-80">
           Nomor rekening kamu belum diisi.{" "}
-          <Link href="/profile" className="text-emerald-600 underline underline-offset-2">
+          <Link href="/profile" className="text-emerald-400 underline underline-offset-2">
             Isi di Profil
           </Link>{" "}
           supaya yang ikut tahu harus transfer ke mana.

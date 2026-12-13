@@ -1,11 +1,13 @@
 import type { CurrentUser } from "@/lib/auth";
 import type { ActiveSession } from "@/lib/sessions";
 import { formatDate, formatTime } from "@/lib/format";
-import { makeMatches } from "@/lib/teams";
+import { makeMatches, sessionPlayers, shuffleKey } from "@/lib/teams";
+import { buildBracket, readTournament } from "@/lib/tournament";
 import { FlipCard } from "./flip-card";
 import { Participants } from "./participants";
 import { SessionMenu } from "./session-menu";
 import { Teams } from "./teams";
+import { TournamentView } from "./tournament-view";
 
 type Props = {
   session: ActiveSession;
@@ -14,19 +16,17 @@ type Props = {
 };
 
 export function SessionCard({ session, user, today }: Props) {
-  const players = session.attendances.map((a) => ({
-    id: a.user_id,
-    name: a.profile?.name ?? "-",
-  }));
+  const players = sessionPlayers(session);
   const isHost = session.created_by === user.id;
-  const { matches, waiting } = makeMatches(players, `${session.id}:${session.shuffle_seed}`);
+  const tournament = readTournament(session.tournament);
+  const bracket = tournament && buildBracket(tournament);
 
   const front = (
     <>
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-emerald-600">
+            <p className="text-xs font-medium uppercase tracking-wide text-emerald-400">
               Jadwal berikutnya
             </p>
             <h2 className="mt-1 text-lg font-semibold">{formatDate(session.play_date)}</h2>
@@ -35,6 +35,7 @@ export function SessionCard({ session, user, today }: Props) {
             <SessionMenu
               today={today}
               players={players}
+              tournamentRunning={bracket?.podium.includes(null) ?? false}
               session={{
                 id: session.id,
                 date: session.play_date,
@@ -67,8 +68,22 @@ export function SessionCard({ session, user, today }: Props) {
   return (
     <FlipCard
       front={front}
+      backLabel={tournament ? "Lihat turnamen" : "Lihat pembagian tim"}
       back={
-        <Teams sessionId={session.id} matches={matches} waiting={waiting} isHost={isHost} />
+        tournament && bracket ? (
+          <TournamentView
+            sessionId={session.id}
+            bracket={bracket}
+            absent={players.filter((p) => !tournament.teams.flat().some((t) => t.id === p.id))}
+            isHost={isHost}
+          />
+        ) : (
+          <Teams
+            sessionId={session.id}
+            {...makeMatches(players, shuffleKey(session))}
+            isHost={isHost}
+          />
+        )
       }
     />
   );

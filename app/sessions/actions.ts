@@ -5,6 +5,9 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah, todayInJakarta } from "@/lib/format";
 import { deliverNotifications } from "@/lib/push";
+import { getActiveSession } from "@/lib/sessions";
+import { makeMatches, sessionPlayers, shuffleKey } from "@/lib/teams";
+import { buildBracket, findMatch, MAX_POINT, readTournament, setScore } from "@/lib/tournament";
 
 // Semua aturan penting (1 sesi aktif, kuota, hanya pembuat yang bisa
 // menutup sesi) dipaksa di database. Cek di sini hanya supaya pesan
@@ -237,5 +240,81 @@ export async function cancelSession(sessionId: string): Promise<ActionState> {
 
   if (error) return { error: errorMessage(error) };
   if (!data.length) return { error: "Hanya pembuat jadwal yang bisa menghapus jadwal." };
+  return done();
+}
+
+// ---------- Turnamen (khusus pembuat jadwal) ----------
+export async function startTournament(sessionId: string): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  // Tim dihitung ulang di server dari data terbaru, bukan dikirim dari HP
+  const session = await getActiveSession();
+  if (session?.id !== sessionId) return { error: "Jadwal ini sudah ditutup atau dibatalkan." };
+  const { teams } = makeMatches(sessionPlayers(session), shuffleKey(session));
+  if (teams.length < 2) return { error: "Butuh minimal 4 pemain untuk turnamen." };
+
+  const { error } = await supabase.from("tournaments").insert({ session_id: sessionId, teams });
+
+  if (error && error.code !== "23505") {
+    // 23505 = sudah dimulai, anggap berhasil
+    return { error: errorMessage(error) };
+  }
+  return done();
+}
+
+export async function saveScore(
+  sessionId: string,
+  matchKey: string,
+  formData: FormData,
+): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  const points = [formData.get("a"), formData.get("b")].map((value) => {
+    const text = String(value ?? "").trim();
+    return /^\d{1,2}$/.test(text) ? Number(text) : null;
+  });
+  const [a, b] = points;
+  if (a === null || b === null) return { error: `Isi kedua skor dengan angka 0 sampai ${MAX_POINT}.` };
+  if (a === b) return { error: "Skor tidak boleh seri, harus ada yang menang." };
+
+  const { data: row, error: loadError } = await supabase
+    .from("tournaments")
+    .select("teams, scores")
+    .eq("session_id", sessionId)
+    .maybeSingle();
+  if (loadError) return { error: errorMessage(loadError) };
+  const tournament = readTournament(row);
+  if (!tournament) return { error: "Turnamen ini sudah dibatalkan." };
+
+  const match = findMatch(buildBracket(tournament), matchKey);
+  if (!match?.teams[0] || !match.teams[1]) {
+    return { error: "Lawannya belum diketahui. Isi skor babak sebelumnya dulu." };
+  }
+
+  const { data, error } = await supabase
+    .from("tournaments")
+    .update({ scores: setScore(tournament, match, [a, b]) })
+    .eq("session_id", sessionId)
+    .select("session_id");
+
+  if (error) return { error: errorMessage(error) };
+  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa mengisi skor." };
+  return done();
+}
+
+export async function cancelTournament(sessionId: string): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  const { data, error } = await supabase
+    .from("tournaments")
+    .delete()
+    .eq("session_id", sessionId)
+    .select("session_id");
+
+  if (error) return { error: errorMessage(error) };
+  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa membatalkan turnamen." };
   return done();
 }

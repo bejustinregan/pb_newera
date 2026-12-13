@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CreateSession } from "@/app/sessions/create-session";
 import { SessionCard } from "@/app/sessions/session-card";
-import { secondaryButton } from "@/app/sessions/ui";
+import { floatingButton } from "@/app/sessions/ui";
 import { requireMember } from "@/lib/auth";
 import { getBankAccount } from "@/lib/bank";
 import { todayInJakarta } from "@/lib/format";
@@ -64,7 +64,7 @@ export async function ProfilePanel() {
     <>
       <BankForm account={await getBankAccount(user.id)} />
       {user.isAdmin && (
-        <Link href="/admin" className={`flex items-center justify-center ${secondaryButton}`}>
+        <Link href="/admin" className={`flex items-center justify-center ${floatingButton}`}>
           Kelola akun anggota
         </Link>
       )}

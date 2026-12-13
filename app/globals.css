@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
+/* Latarnya gelap untuk semua HP, jadi kelas dark: selalu aktif */
+@custom-variant dark (&);
+
 :root {
   /* Scrollbar dan kontrol bawaan browser ikut mode gelap */
-  color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --page: #0d0d0d;
+  /* Warna kartu dan popup di atas aurora */
+  --background: #1d1626;
+  --foreground: #f3eef6;
 }
 
 @theme inline {
@@ -14,15 +19,21 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
+  background: var(--page);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Gambar aurora yang diam saat halaman di-scroll.
+   Pakai lapisan fixed karena background-attachment: fixed tidak jalan di iPhone.
+   100lvh: tidak ikut berubah ukuran saat bar browser HP muncul dan hilang.
+   72%: di layar HP yang sempit, bagian cahaya ungunya tetap kelihatan. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100lvh;
+  background: url("/aurora.webp") 72% center / cover no-repeat;
 }

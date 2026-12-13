@@ -67,7 +67,7 @@ export function BankForm({ account }: { account: BankAccount | null }) {
           </p>
         )}
         {!edited && state?.message && (
-          <p role="status" className="text-sm text-emerald-600">
+          <p role="status" className="text-sm text-emerald-400">
             {state.message}
           </p>
         )}

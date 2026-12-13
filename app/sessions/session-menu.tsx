@@ -13,13 +13,14 @@ type Props = {
   today: string;
   session: SessionValues;
   players: Player[];
+  tournamentRunning: boolean;
 };
 
 const menuItem =
   "block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-black/5 dark:hover:bg-white/10";
 
 // Menu titik tiga, hanya ditampilkan untuk pembuat jadwal
-export function SessionMenu({ today, session, players }: Props) {
+export function SessionMenu({ today, session, players, tournamentRunning }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -136,7 +137,12 @@ export function SessionMenu({ today, session, players }: Props) {
       </FormDialog>
 
       <FormDialog ref={finishRef} title="Akhiri permainan">
-        <FinishForm key={openCount} sessionId={session.id} players={players} />
+        <FinishForm
+          key={openCount}
+          sessionId={session.id}
+          players={players}
+          tournamentRunning={tournamentRunning}
+        />
       </FormDialog>
 
       <ConfirmDialog

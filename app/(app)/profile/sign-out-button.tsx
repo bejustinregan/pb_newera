@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { signOut } from "@/app/auth/actions";
+import { floatingButton } from "@/app/sessions/ui";
 import { disablePush } from "@/lib/push-client";
 
 export function SignOutButton() {
@@ -19,7 +20,7 @@ export function SignOutButton() {
       type="button"
       onClick={onClick}
       disabled={pending}
-      className="self-center text-sm underline underline-offset-2 opacity-70 hover:opacity-100"
+      className={floatingButton}
     >
       {pending ? "Keluar…" : "Keluar dari akun"}
     </button>

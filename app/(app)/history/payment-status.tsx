@@ -26,7 +26,7 @@ export function PaymentStatus({ sessionId, userId, name, paid, isHost, isSelf }:
 
   return (
     <form action={action} className="flex flex-wrap items-center justify-end gap-x-3">
-      <span className={`text-xs ${shown ? "text-emerald-600" : "text-amber-600"}`}>
+      <span className={`text-xs ${shown ? "text-emerald-400" : "text-amber-400"}`}>
         {shown ? "Sudah bayar" : "Belum bayar"}
       </span>
       {canChange && (
@@ -65,7 +65,7 @@ export function RemindButton({ sessionId, count }: { sessionId: string; count: n
         </p>
       )}
       {state?.message && (
-        <p role="status" className="text-sm text-emerald-600">
+        <p role="status" className="text-sm text-emerald-400">
           {state.message}
         </p>
       )}

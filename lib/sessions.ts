@@ -10,6 +10,7 @@ export async function getActiveSession() {
     .select(
       `id, play_date, start_time, location, quota, created_by, shuffle_seed,
        creator:profiles!sessions_created_by_fkey ( name ),
+       tournament:tournaments ( teams, scores ),
        attendances ( user_id, joined_at, profile:profiles ( name ) )`,
     )
     .eq("status", "open")
@@ -33,6 +34,7 @@ export async function getFinishedSessions() {
        creator:profiles!sessions_created_by_fkey (
          name, bank:bank_accounts ( bank_name, account_number )
        ),
+       tournament:tournaments ( teams, scores ),
        attendances ( user_id, joined_at, extra_cost, paid, profile:profiles ( name ) )`,
     )
     .eq("status", "finished")

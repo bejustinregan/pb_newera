@@ -24,7 +24,7 @@ export function PaymentInfo({ hostName, account, isHost }: Props) {
       ) : isHost ? (
         <p className="mt-1">
           Nomor rekening belum diisi.{" "}
-          <Link href="/profile" className="text-emerald-600 underline underline-offset-2">
+          <Link href="/profile" className="text-emerald-400 underline underline-offset-2">
             Isi di Profil
           </Link>
         </p>

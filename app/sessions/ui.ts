@@ -1,7 +1,7 @@
 // Kelas Tailwind yang dipakai berulang di halaman jadwal
 
 export const card =
-  "rounded-xl border border-black/10 p-4 dark:border-white/15";
+  "rounded-xl border border-black/10 bg-background p-4 shadow-lg shadow-black/10 dark:border-white/15";
 
 export const label = "text-xs font-medium opacity-70";
 
@@ -14,6 +14,10 @@ export const primaryButton =
 
 export const secondaryButton =
   "h-10 rounded-lg border border-black/15 px-4 text-sm font-medium transition hover:bg-black/5 disabled:opacity-60 dark:border-white/20 dark:hover:bg-white/10";
+
+// Untuk tombol di luar kartu: alasnya pekat supaya terbaca di atas gambar latar
+export const floatingButton =
+  "h-10 rounded-lg border border-white/15 bg-background px-4 text-sm font-medium shadow-lg shadow-black/10 transition hover:brightness-125 disabled:opacity-60";
 
 export const solidDangerButton =
   "h-10 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60";

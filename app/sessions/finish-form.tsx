@@ -10,9 +10,10 @@ import { errorText, input, label, primaryButton, secondaryButton } from "./ui";
 type Props = {
   sessionId: string;
   players: Player[];
+  tournamentRunning: boolean;
 };
 
-export function FinishForm({ sessionId, players }: Props) {
+export function FinishForm({ sessionId, players, tournamentRunning }: Props) {
   const close = useCloseFormDialog();
   const [state, action, pending] = useActionState(
     async (_prev: ActionState, formData: FormData) => {
@@ -77,6 +78,12 @@ export function FinishForm({ sessionId, players }: Props) {
             ))}
           </ul>
         </fieldset>
+      )}
+
+      {tournamentRunning && (
+        <p className="text-sm text-amber-400">
+          Turnamennya belum selesai. Setelah diakhiri, skornya tidak bisa diisi lagi.
+        </p>
       )}
 
       <p className="text-xs opacity-60">

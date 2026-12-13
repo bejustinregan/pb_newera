@@ -1,15 +1,17 @@
-import type { Match, Player } from "@/lib/teams";
+import type { Match, Player, Team as TeamPlayers } from "@/lib/teams";
 import { ReshuffleButton } from "./reshuffle-button";
+import { StartTournamentButton } from "./tournament-buttons";
 
 type Props = {
   sessionId: string;
   matches: Match[];
   waiting: Player[];
+  teams: TeamPlayers[];
   isHost: boolean;
 };
 
 // Sisi belakang kartu jadwal
-export function Teams({ sessionId, matches, waiting, isHost }: Props) {
+export function Teams({ sessionId, matches, waiting, teams, isHost }: Props) {
   return (
     <>
       <div className="flex min-h-8 items-center justify-between gap-3">
@@ -31,7 +33,7 @@ export function Teams({ sessionId, matches, waiting, isHost }: Props) {
               <p className="text-center text-xs opacity-60">Pertandingan {i + 1}</p>
               <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm">
                 <Team players={match.teamA} />
-                <span className="text-xs font-bold text-emerald-600">VS</span>
+                <span className="text-xs font-bold text-emerald-400">VS</span>
                 <Team players={match.teamB} />
               </div>
             </li>
@@ -44,6 +46,14 @@ export function Teams({ sessionId, matches, waiting, isHost }: Props) {
           <span className="opacity-60">Menunggu giliran: </span>
           {waiting.map((p) => p.name).join(", ")}
         </p>
+      )}
+
+      {isHost && teams.length >= 2 && (
+        <StartTournamentButton
+          sessionId={sessionId}
+          teamCount={teams.length}
+          unpaired={waiting.length % 2 ? waiting[waiting.length - 1].name : null}
+        />
       )}
     </>
   );

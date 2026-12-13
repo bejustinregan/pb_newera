@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/auth/actions";
+import { card } from "@/app/sessions/ui";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -11,12 +12,14 @@ export const metadata: Metadata = {
 // Untuk akun yang bisa login tapi bukan anggota
 export default function NoAccessPage() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-4 py-6 sm:px-6 text-center">
-      <h1 className="text-2xl font-semibold">Akun belum terdaftar</h1>
-      <p className="text-sm opacity-70">Minta admin PB New Era untuk membuatkan akun.</p>
-      <Suspense>
-        <SignOut />
-      </Suspense>
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-6 sm:px-6">
+      <div className={`${card} flex flex-col gap-4 px-6 py-8 text-center`}>
+        <h1 className="text-2xl font-semibold">Akun belum terdaftar</h1>
+        <p className="text-sm opacity-70">Minta admin PB New Era untuk membuatkan akun.</p>
+        <Suspense>
+          <SignOut />
+        </Suspense>
+      </div>
     </main>
   );
 }

@@ -6,14 +6,16 @@ import { card } from "./ui";
 type Props = {
   front: ReactNode;
   back: ReactNode;
+  // Tulisan tombol untuk membuka sisi belakang
+  backLabel: string;
 };
 
-const side = `${card} flex min-w-0 flex-col gap-4 bg-background [grid-area:1/1] backface-hidden`;
+const side = `${card} flex min-w-0 flex-col gap-4 [grid-area:1/1] backface-hidden`;
 const flipButton =
   "mt-auto self-center text-xs underline underline-offset-2 opacity-60 hover:opacity-100";
 
 // Kartu dua sisi. Tekan di mana saja untuk membalik, kecuali di tombol, menu, dan pop-up.
-export function FlipCard({ front, back }: Props) {
+export function FlipCard({ front, back, backLabel }: Props) {
   const [flipped, setFlipped] = useState(false);
   const flip = () => setFlipped((v) => !v);
 
@@ -37,7 +39,7 @@ export function FlipCard({ front, back }: Props) {
         <section inert={flipped} className={side}>
           {front}
           <button type="button" onClick={flip} className={flipButton}>
-            Lihat pembagian tim
+            {backLabel}
           </button>
         </section>
         <section inert={!flipped} className={`${side} rotate-y-180`}>

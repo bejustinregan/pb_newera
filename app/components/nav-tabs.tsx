@@ -54,7 +54,7 @@ export function NotificationsLink({ unread }: { unread: number }) {
       title="Notifikasi"
       aria-current={active ? "page" : undefined}
       className={`relative flex size-10 shrink-0 items-center justify-center rounded-full transition ${
-        active ? "text-emerald-600" : "hover:bg-black/5 dark:hover:bg-white/10"
+        active ? "text-emerald-400" : "hover:bg-black/5 dark:hover:bg-white/10"
       }`}
     >
       <svg
