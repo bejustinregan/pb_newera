@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
 import { Header } from "@/app/components/header";
-import { card } from "@/app/sessions/ui";
+import { card, secondaryButton } from "@/app/sessions/ui";
 import { requireMember } from "@/lib/auth";
 import { getBankAccount } from "@/lib/bank";
 import { BankForm } from "./bank-form";
@@ -29,6 +30,11 @@ async function Profile() {
   return (
     <>
       <BankForm account={await getBankAccount(user.id)} />
+      {user.isAdmin && (
+        <Link href="/admin" className={`flex items-center justify-center ${secondaryButton}`}>
+          Kelola akun anggota
+        </Link>
+      )}
       <form action={signOut} className="text-center text-sm">
         <button type="submit" className="underline underline-offset-2 opacity-70 hover:opacity-100">
           Keluar dari akun

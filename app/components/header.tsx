@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { LogoMark } from "@/app/components/logo";
 import { requireMember } from "@/lib/auth";
 
 const MENU = [
@@ -15,7 +16,10 @@ export function Header({ active }: Props) {
   return (
     <header className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="shrink-0 text-xl font-semibold">🏸 PB New Era</p>
+        <p className="flex shrink-0 items-center gap-2 text-lg font-semibold">
+          <LogoMark />
+          PB New Era
+        </p>
         <Suspense>
           <UserMenu active={active === "/profile"} />
         </Suspense>

@@ -86,15 +86,18 @@ export type Database = {
       }
       members: {
         Row: {
+          is_admin: boolean
           joined_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          is_admin?: boolean
           joined_at?: string
           user_id: string
         }
         Update: {
+          is_admin?: boolean
           joined_at?: string
           user_id?: string
         }
@@ -187,7 +190,6 @@ export type Database = {
         Args: { p_extras?: Json; p_session_id: string; p_total_cost: number }
         Returns: undefined
       }
-      join_with_code: { Args: { code: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
