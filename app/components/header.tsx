@@ -6,6 +6,7 @@ import { requireMember } from "@/lib/auth";
 const MENU = [
   { href: "/", label: "Jadwal" },
   { href: "/history", label: "History" },
+  { href: "/leaderboard", label: "Leaderboard" },
 ] as const;
 
 type Props = {
@@ -27,7 +28,7 @@ export function Header({ active }: Props) {
 
       <nav
         aria-label="Menu utama"
-        className="grid grid-cols-2 gap-1 rounded-xl bg-black/5 p-1 text-center text-sm font-medium dark:bg-white/10"
+        className="grid grid-cols-3 gap-1 rounded-xl bg-black/5 p-1 text-center text-sm font-medium dark:bg-white/10"
       >
         {MENU.map(({ href, label }) => (
           <Link
