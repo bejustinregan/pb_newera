@@ -15,7 +15,7 @@ export function CreateSessionButton({ today, hasBankAccount }: Props) {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 mx-auto flex w-full max-w-md justify-end px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 mx-auto flex w-full max-w-md justify-end px-4 sm:px-6">
         <button
           type="button"
           aria-label="Buat jadwal"

@@ -1,14 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseRupiah, todayInJakarta } from "@/lib/format";
+import { deliverNotifications } from "@/lib/push";
 
 // Semua aturan penting (1 sesi aktif, kuota, hanya pembuat yang bisa
 // menutup sesi) dipaksa di database. Cek di sini hanya supaya pesan
 // error-nya lebih jelas untuk user.
 
-export type ActionState = { error?: string } | null;
+export type ActionState = { error?: string; message?: string } | null;
 
 const MAX_COST = 100_000_000;
 
@@ -33,6 +35,8 @@ async function getUserId() {
 }
 
 function done() {
+  // Kirim notifikasi ke HP setelah jawaban untuk user selesai, supaya tidak menunggu
+  after(deliverNotifications);
   // Segarkan semua halaman (jadwal & history)
   revalidatePath("/", "layout");
   return null;
@@ -176,6 +180,35 @@ export async function finishSession(sessionId: string, formData: FormData): Prom
   return done();
 }
 
+// ---------- Status bayar ----------
+export async function setPaid(
+  sessionId: string,
+  userId: string,
+  paid: boolean,
+): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc("set_paid", {
+    p_session_id: sessionId,
+    p_user_id: userId,
+    p_paid: paid,
+  });
+
+  if (error) return { error: errorMessage(error) };
+  return done();
+}
+
+export async function remindUnpaid(sessionId: string): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc("remind_unpaid", { p_session_id: sessionId });
+
+  if (error) return { error: errorMessage(error) };
+  done();
+  return { message: "Pengingat terkirim." };
+}
+
+// ---------- Khusus pembuat sesi (lanjutan) ----------
 export async function reshuffleTeams(sessionId: string): Promise<ActionState> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "Silakan login dulu." };

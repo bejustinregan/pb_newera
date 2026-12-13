@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Header } from "@/app/components/header";
 import { card } from "@/app/sessions/ui";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -14,13 +13,9 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
-      <Header active="/profile" />
-
-      <Suspense fallback={<div className={`${card} h-48 animate-pulse`} />}>
-        <Accounts />
-      </Suspense>
-    </main>
+    <Suspense fallback={<div className={`${card} h-48 animate-pulse`} />}>
+      <Accounts />
+    </Suspense>
   );
 }
 

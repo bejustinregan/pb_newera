@@ -55,6 +55,17 @@ export function todayInJakarta() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
 }
 
+// "2026-12-14T11:05:00Z" → "14 Des, 18.05"
+export function formatDateTime(timestamp: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  }).format(new Date(timestamp));
+}
+
 // Dibulatkan ke atas ke rupiah terdekat supaya total biaya pasti tertutup
 export function costPerPerson(totalCost: number, people: number) {
   return Math.ceil(totalCost / people);

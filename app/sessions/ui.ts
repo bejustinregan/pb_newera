@@ -5,8 +5,9 @@ export const card =
 
 export const label = "text-xs font-medium opacity-70";
 
+// text-base (16px) di HP: di bawah itu iPhone otomatis men-zoom layar saat kolom ditekan
 export const input =
-  "mt-1 h-10 w-full rounded-lg border border-black/15 bg-transparent px-3 text-sm outline-none focus:border-emerald-600 dark:border-white/20";
+  "mt-1 h-10 w-full rounded-lg border border-black/15 bg-transparent px-3 text-base outline-none sm:text-sm focus:border-emerald-600 dark:border-white/20";
 
 export const primaryButton =
   "h-10 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60";

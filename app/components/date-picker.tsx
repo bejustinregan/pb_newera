@@ -23,7 +23,7 @@ export function DatePicker({ name, label, value, min, onChange }: Props) {
         label={label}
         placeholder="Pilih tanggal"
         valueText={value && formatDateShort(value)}
-        panelClassName="left-0 w-72 max-w-[calc(100vw-5rem)] p-3"
+        panelClassName="left-0 w-72 max-w-full p-3 sm:max-w-none"
       >
         <Calendar value={value} min={min} onSelect={onChange} />
       </Dropdown>
@@ -111,7 +111,7 @@ function Calendar({ value, min, onSelect }: CalendarProps) {
                 onSelect(date);
                 close();
               }}
-              className={`mx-auto flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-30 ${
+              className={`mx-auto flex h-9 w-full max-w-9 items-center justify-center rounded-lg text-sm tabular-nums transition disabled:cursor-not-allowed disabled:line-through disabled:opacity-30 ${
                 selected
                   ? "bg-emerald-600 font-medium text-white"
                   : "enabled:hover:bg-black/5 dark:enabled:hover:bg-white/10"

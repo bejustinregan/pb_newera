@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Untuk akun yang bisa login tapi bukan anggota
 export default function NoAccessPage() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 p-6 text-center">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 px-4 py-6 sm:px-6 text-center">
       <h1 className="text-2xl font-semibold">Akun belum terdaftar</h1>
       <p className="text-sm opacity-70">Minta admin PB New Era untuk membuatkan akun.</p>
       <Suspense>

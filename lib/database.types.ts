@@ -111,6 +111,98 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string
+          amount: number | null
+          created_at: string
+          id: number
+          pushed_at: string | null
+          read_at: string | null
+          session_id: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          amount?: number | null
+          created_at?: string
+          id?: never
+          pushed_at?: string | null
+          read_at?: string | null
+          session_id: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_id?: string
+          amount?: number | null
+          created_at?: string
+          id?: never
+          pushed_at?: string | null
+          read_at?: string | null
+          session_id?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -196,6 +288,16 @@ export type Database = {
     Functions: {
       finish_session: {
         Args: { p_extras?: Json; p_session_id: string; p_total_cost: number }
+        Returns: undefined
+      }
+      delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
+      remind_unpaid: { Args: { p_session_id: string }; Returns: undefined }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
+      }
+      set_paid: {
+        Args: { p_paid: boolean; p_session_id: string; p_user_id: string }
         Returns: undefined
       }
     }

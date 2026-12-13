@@ -2,6 +2,7 @@ import { costPerPerson, formatDate, formatRupiah, formatTime } from "@/lib/forma
 import type { FinishedSession } from "@/lib/sessions";
 import { PaymentInfo } from "@/app/sessions/payment-info";
 import { card } from "@/app/sessions/ui";
+import { PaymentStatus, RemindButton } from "./payment-status";
 
 type Props = {
   sessions: FinishedSession[];
@@ -33,6 +34,9 @@ function HistoryCard({ session, userId }: { session: FinishedSession; userId: st
   const attendees = session.attendances;
   const baseCost = session.total_cost ?? 0;
   const share = attendees.length ? costPerPerson(baseCost, attendees.length) : 0;
+  const isHost = session.created_by === userId;
+  // Pembuat jadwal adalah tujuan transfer, jadi tidak ikut dihitung
+  const unpaid = attendees.filter((a) => !a.paid && a.user_id !== session.created_by).length;
   const extraCost = attendees.reduce((sum, a) => sum + a.extra_cost, 0);
 
   return (
@@ -60,7 +64,7 @@ function HistoryCard({ session, userId }: { session: FinishedSession; userId: st
       <PaymentInfo
         hostName={session.creator?.name ?? "-"}
         account={session.creator?.bank ?? null}
-        isHost={session.created_by === userId}
+        isHost={isHost}
       />
 
       <div className="text-sm">
@@ -72,18 +76,30 @@ function HistoryCard({ session, userId }: { session: FinishedSession; userId: st
                 {a.profile?.name ?? "-"}
                 {a.user_id === userId && <span className="opacity-60"> (kamu)</span>}
               </span>
-              <span className="shrink-0 text-right tabular-nums">
+              <div className="shrink-0 text-right tabular-nums">
                 {formatRupiah(share + a.extra_cost)}
                 {a.extra_cost > 0 && (
                   <span className="block text-xs opacity-60">
                     termasuk tambahan {formatRupiah(a.extra_cost)}
                   </span>
                 )}
-              </span>
+                {a.user_id !== session.created_by && (
+                  <PaymentStatus
+                    sessionId={session.id}
+                    userId={a.user_id}
+                    name={a.profile?.name ?? "-"}
+                    paid={a.paid}
+                    isHost={isHost}
+                    isSelf={a.user_id === userId}
+                  />
+                )}
+              </div>
             </li>
           ))}
         </ul>
       </div>
+
+      {isHost && unpaid > 0 && <RemindButton sessionId={session.id} count={unpaid} />}
 
       <p className="text-xs opacity-60">Dibuat oleh {session.creator?.name ?? "-"}</p>
     </li>
