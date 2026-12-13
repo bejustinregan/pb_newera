@@ -8,7 +8,7 @@ export async function getActiveSession() {
   const { data, error } = await supabase
     .from("sessions")
     .select(
-      `id, play_date, start_time, location, quota, created_by,
+      `id, play_date, start_time, location, quota, created_by, shuffle_seed,
        creator:profiles!sessions_created_by_fkey ( name ),
        attendances ( user_id, joined_at, profile:profiles ( name ) )`,
     )
@@ -29,9 +29,11 @@ export async function getFinishedSessions() {
   const { data, error } = await supabase
     .from("sessions")
     .select(
-      `id, play_date, start_time, location, total_cost,
-       creator:profiles!sessions_created_by_fkey ( name ),
-       attendances ( user_id, joined_at, profile:profiles ( name ) )`,
+      `id, play_date, start_time, location, total_cost, created_by,
+       creator:profiles!sessions_created_by_fkey (
+         name, bank:bank_accounts ( bank_name, account_number )
+       ),
+       attendances ( user_id, joined_at, extra_cost, profile:profiles ( name ) )`,
     )
     .eq("status", "finished")
     .order("play_date", { ascending: false })

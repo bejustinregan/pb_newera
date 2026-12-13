@@ -14,9 +14,6 @@ export const primaryButton =
 export const secondaryButton =
   "h-10 rounded-lg border border-black/15 px-4 text-sm font-medium transition hover:bg-black/5 disabled:opacity-60 dark:border-white/20 dark:hover:bg-white/10";
 
-export const dangerButton =
-  "h-10 rounded-lg px-4 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950";
-
 export const solidDangerButton =
   "h-10 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60";
 

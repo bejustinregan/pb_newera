@@ -45,6 +45,11 @@ export function formatRupiah(amount: number) {
   }).format(amount);
 }
 
+// "120000", "120.000", atau "Rp 120.000" → 120000. Kosong → 0
+export function parseRupiah(text: string) {
+  return Number(text.replace(/\D/g, ""));
+}
+
 // Tanggal hari ini (WIB) dalam format "YYYY-MM-DD"
 export function todayInJakarta() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());

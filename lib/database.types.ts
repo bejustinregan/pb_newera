@@ -19,6 +19,7 @@ export type Database = {
     Tables: {
       attendances: {
         Row: {
+          extra_cost: number
           joined_at: string
           paid: boolean
           session_id: string
@@ -26,12 +27,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          extra_cost?: number
           joined_at?: string
           paid?: boolean
           session_id: string
           user_id?: string
         }
         Update: {
+          extra_cost?: number
           joined_at?: string
           paid?: boolean
           session_id?: string
@@ -49,6 +52,33 @@ export type Database = {
             foreignKeyName: "attendances_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_accounts: {
+        Row: {
+          account_number: string
+          bank_name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_number: string
+          bank_name: string
+          user_id?: string
+        }
+        Update: {
+          account_number?: string
+          bank_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -106,6 +136,7 @@ export type Database = {
           location: string
           play_date: string
           quota: number
+          shuffle_seed: number
           start_time: string
           status: string
           total_cost: number | null
@@ -119,6 +150,7 @@ export type Database = {
           location: string
           play_date: string
           quota: number
+          shuffle_seed?: number
           start_time: string
           status?: string
           total_cost?: number | null
@@ -131,6 +163,7 @@ export type Database = {
           location?: string
           play_date?: string
           quota?: number
+          shuffle_seed?: number
           start_time?: string
           status?: string
           total_cost?: number | null
@@ -150,6 +183,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      finish_session: {
+        Args: { p_extras?: Json; p_session_id: string; p_total_cost: number }
+        Returns: undefined
+      }
       join_with_code: { Args: { code: string }; Returns: string }
     }
     Enums: {

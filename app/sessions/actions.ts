@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { todayInJakarta } from "@/lib/format";
+import { parseRupiah, todayInJakarta } from "@/lib/format";
 
 // Semua aturan penting (1 sesi aktif, kuota, hanya pembuat yang bisa
 // menutup sesi) dipaksa di database. Cek di sini hanya supaya pesan
 // error-nya lebih jelas untuk user.
 
 export type ActionState = { error?: string } | null;
+
+const MAX_COST = 100_000_000;
 
 type DbError = { code?: string; message: string };
 
@@ -36,28 +38,45 @@ function done() {
   return null;
 }
 
-// ---------- Buat sesi ----------
-export async function createSession(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "Silakan login dulu." };
+type SessionInput = {
+  play_date: string;
+  start_time: string;
+  location: string;
+  quota: number;
+};
 
+// Dipakai saat membuat dan mengedit. Mengembalikan teks error kalau ada yang salah.
+// currentDate = tanggal yang sudah tersimpan; boleh tetap dipakai walau sudah lewat.
+function readSessionForm(formData: FormData, currentDate?: string): SessionInput | string {
   const playDate = String(formData.get("play_date") ?? "");
   const startTime = String(formData.get("start_time") ?? "");
   const location = String(formData.get("location") ?? "").trim();
   const quota = Number(formData.get("quota"));
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(playDate)) return { error: "Tanggal belum diisi." };
-  if (playDate < todayInJakarta()) return { error: "Tanggal tidak boleh di masa lalu." };
-  if (!/^\d{2}:\d{2}$/.test(startTime)) return { error: "Jam belum diisi." };
-  if (!location) return { error: "Lokasi belum diisi." };
-  if (location.length > 100) return { error: "Lokasi terlalu panjang (maks. 100 huruf)." };
-  if (!Number.isInteger(quota) || quota < 1 || quota > 100) {
-    return { error: "Kuota harus angka 1 sampai 100." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(playDate)) return "Tanggal belum diisi.";
+  if (playDate < todayInJakarta() && playDate !== currentDate) {
+    return "Tanggal tidak boleh di masa lalu.";
   }
+  if (!/^\d{2}:\d{2}$/.test(startTime)) return "Jam belum diisi.";
+  if (!location) return "Lokasi belum diisi.";
+  if (location.length > 100) return "Lokasi terlalu panjang (maks. 100 huruf).";
+  if (!Number.isInteger(quota) || quota < 1 || quota > 100) {
+    return "Kuota harus angka 1 sampai 100.";
+  }
+  return { play_date: playDate, start_time: startTime, location, quota };
+}
+
+// ---------- Buat sesi ----------
+export async function createSession(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  const values = readSessionForm(formData);
+  if (typeof values === "string") return { error: values };
 
   const { data: session, error } = await supabase
     .from("sessions")
-    .insert({ play_date: playDate, start_time: startTime, location, quota })
+    .insert(values)
     .select("id")
     .single();
 
@@ -102,32 +121,74 @@ export async function leaveSession(sessionId: string): Promise<ActionState> {
 }
 
 // ---------- Khusus pembuat sesi ----------
-export async function finishSession(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function updateSession(sessionId: string, formData: FormData): Promise<ActionState> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "Silakan login dulu." };
 
-  const sessionId = String(formData.get("session_id") ?? "");
-  // Terima "120000", "120.000", atau "Rp 120.000"
-  const totalCost = Number(String(formData.get("total_cost") ?? "").replace(/\D/g, ""));
+  const { data: current, error: loadError } = await supabase
+    .from("sessions")
+    .select("play_date")
+    .eq("id", sessionId)
+    .eq("status", "open")
+    .maybeSingle();
+  if (loadError) return { error: errorMessage(loadError) };
+  if (!current) return { error: "Jadwal ini sudah ditutup atau dibatalkan." };
 
-  if (!totalCost || totalCost <= 0) return { error: "Isi total biaya terlebih dulu." };
-  if (totalCost > 100_000_000) return { error: "Total biaya terlalu besar." };
-
-  const { count } = await supabase
-    .from("attendances")
-    .select("user_id", { count: "exact", head: true })
-    .eq("session_id", sessionId);
-  if (!count) return { error: "Belum ada yang ikut, biaya tidak bisa dibagi." };
+  const values = readSessionForm(formData, current.play_date);
+  if (typeof values === "string") return { error: values };
 
   const { data, error } = await supabase
     .from("sessions")
-    .update({ status: "finished", total_cost: totalCost, finished_at: new Date().toISOString() })
+    .update(values)
     .eq("id", sessionId)
     .eq("status", "open")
     .select("id");
 
   if (error) return { error: errorMessage(error) };
-  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa menutup sesi." };
+  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa mengubah jadwal." };
+  return done();
+}
+
+export async function finishSession(sessionId: string, formData: FormData): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  const totalCost = parseRupiah(String(formData.get("total_cost") ?? ""));
+  if (totalCost <= 0) return { error: "Isi total biaya terlebih dulu." };
+  if (totalCost > MAX_COST) return { error: "Total biaya terlalu besar." };
+
+  // Kolom "extra:<user_id>" = tambahan untuk orang itu
+  const extras: Record<string, number> = {};
+  for (const [name, value] of formData) {
+    if (!name.startsWith("extra:")) continue;
+    const amount = parseRupiah(String(value));
+    if (amount > MAX_COST) return { error: "Biaya tambahan terlalu besar." };
+    if (amount > 0) extras[name.slice("extra:".length)] = amount;
+  }
+
+  const { error } = await supabase.rpc("finish_session", {
+    p_session_id: sessionId,
+    p_total_cost: totalCost,
+    p_extras: extras,
+  });
+
+  if (error) return { error: errorMessage(error) };
+  return done();
+}
+
+export async function reshuffleTeams(sessionId: string): Promise<ActionState> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "Silakan login dulu." };
+
+  const { data, error } = await supabase
+    .from("sessions")
+    .update({ shuffle_seed: Math.floor(Math.random() * 2 ** 31) })
+    .eq("id", sessionId)
+    .eq("status", "open")
+    .select("id");
+
+  if (error) return { error: errorMessage(error) };
+  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa mengacak tim." };
   return done();
 }
 
@@ -142,6 +203,6 @@ export async function cancelSession(sessionId: string): Promise<ActionState> {
     .select("id");
 
   if (error) return { error: errorMessage(error) };
-  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa membatalkan sesi." };
+  if (!data.length) return { error: "Hanya pembuat jadwal yang bisa menghapus jadwal." };
   return done();
 }

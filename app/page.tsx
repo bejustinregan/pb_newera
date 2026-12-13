@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { requireMember } from "@/lib/auth";
+import { getBankAccount } from "@/lib/bank";
 import { getActiveSession } from "@/lib/sessions";
 import { todayInJakarta } from "@/lib/format";
 import { Header } from "@/app/components/header";
-import { CreateSessionForm } from "@/app/sessions/create-session-form";
+import { CreateSession } from "@/app/sessions/create-session";
 import { SessionCard } from "@/app/sessions/session-card";
 import { card } from "@/app/sessions/ui";
 
@@ -24,7 +25,8 @@ async function Schedule() {
 
   const session = await getActiveSession();
   if (!session) {
-    return <CreateSessionForm today={todayInJakarta()} />;
+    const account = await getBankAccount(user.id);
+    return <CreateSession today={todayInJakarta()} hasBankAccount={account !== null} />;
   }
-  return <SessionCard session={session} userId={user.id} />;
+  return <SessionCard session={session} userId={user.id} today={todayInJakarta()} />;
 }

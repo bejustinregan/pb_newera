@@ -1,5 +1,6 @@
 import { costPerPerson, formatDate, formatRupiah, formatTime } from "@/lib/format";
 import type { FinishedSession } from "@/lib/sessions";
+import { PaymentInfo } from "@/app/sessions/payment-info";
 import { card } from "@/app/sessions/ui";
 
 type Props = {
@@ -30,7 +31,9 @@ export function HistoryList({ sessions, userId }: Props) {
 
 function HistoryCard({ session, userId }: { session: FinishedSession; userId: string }) {
   const attendees = session.attendances;
-  const total = session.total_cost ?? 0;
+  const baseCost = session.total_cost ?? 0;
+  const share = attendees.length ? costPerPerson(baseCost, attendees.length) : 0;
+  const extraCost = attendees.reduce((sum, a) => sum + a.extra_cost, 0);
 
   return (
     <li className={`${card} flex flex-col gap-4`}>
@@ -45,25 +48,38 @@ function HistoryCard({ session, userId }: { session: FinishedSession; userId: st
         <div>
           <dt className="text-xs opacity-60">Biaya per orang</dt>
           <dd className="mt-0.5 text-base font-semibold tabular-nums text-emerald-600">
-            {attendees.length ? formatRupiah(costPerPerson(total, attendees.length)) : "-"}
+            {attendees.length ? formatRupiah(share) : "-"}
           </dd>
         </div>
         <div>
           <dt className="text-xs opacity-60">Total biaya</dt>
-          <dd className="mt-0.5 text-base tabular-nums">{formatRupiah(total)}</dd>
+          <dd className="mt-0.5 text-base tabular-nums">{formatRupiah(baseCost + extraCost)}</dd>
         </div>
       </dl>
 
+      <PaymentInfo
+        hostName={session.creator?.name ?? "-"}
+        account={session.creator?.bank ?? null}
+        isHost={session.created_by === userId}
+      />
+
       <div className="text-sm">
         <h3 className="font-medium">Yang hadir ({attendees.length})</h3>
-        <ul className="mt-2 flex flex-wrap gap-2">
+        <ul className="mt-2 flex flex-col gap-1.5">
           {attendees.map((a) => (
-            <li
-              key={a.user_id}
-              className="max-w-full truncate rounded-full border border-black/10 px-3 py-1 text-xs dark:border-white/15"
-            >
-              {a.profile?.name ?? "-"}
-              {a.user_id === userId && <span className="opacity-60"> (kamu)</span>}
+            <li key={a.user_id} className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 break-words">
+                {a.profile?.name ?? "-"}
+                {a.user_id === userId && <span className="opacity-60"> (kamu)</span>}
+              </span>
+              <span className="shrink-0 text-right tabular-nums">
+                {formatRupiah(share + a.extra_cost)}
+                {a.extra_cost > 0 && (
+                  <span className="block text-xs opacity-60">
+                    termasuk tambahan {formatRupiah(a.extra_cost)}
+                  </span>
+                )}
+              </span>
             </li>
           ))}
         </ul>

@@ -53,7 +53,11 @@ export function Dropdown({ label, placeholder, valueText, panelClassName = "", c
       ref={rootRef}
       className="relative"
       onKeyDown={(e) => {
-        if (e.key === "Escape" && open) close();
+        if (e.key === "Escape" && open) {
+          // Kalau ada di dalam pop-up, jangan ikut menutup pop-up-nya
+          e.preventDefault();
+          close();
+        }
       }}
       onBlur={(e) => {
         // Tutup kalau fokus keyboard pindah ke luar

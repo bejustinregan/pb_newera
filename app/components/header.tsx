@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { signOut } from "@/app/auth/actions";
 import { requireMember } from "@/lib/auth";
 
 const MENU = [
@@ -9,7 +8,7 @@ const MENU = [
 ] as const;
 
 type Props = {
-  active: (typeof MENU)[number]["href"];
+  active: (typeof MENU)[number]["href"] | "/profile";
 };
 
 export function Header({ active }: Props) {
@@ -18,7 +17,7 @@ export function Header({ active }: Props) {
       <div className="flex items-center justify-between gap-3">
         <p className="shrink-0 text-xl font-semibold">🏸 PB New Era</p>
         <Suspense>
-          <UserMenu />
+          <UserMenu active={active === "/profile"} />
         </Suspense>
       </div>
 
@@ -43,20 +42,21 @@ export function Header({ active }: Props) {
   );
 }
 
-async function UserMenu() {
+async function UserMenu({ active }: { active: boolean }) {
   const user = await requireMember();
 
   return (
     <div className="flex min-w-0 items-center gap-3 text-sm">
       <span className="truncate opacity-80">Halo, {user.name}</span>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="rounded-md border border-black/15 px-3 py-1.5 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
-        >
-          Keluar
-        </button>
-      </form>
+      <Link
+        href="/profile"
+        aria-current={active ? "page" : undefined}
+        className={`rounded-md border px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 ${
+          active ? "border-emerald-600" : "border-black/15 dark:border-white/20"
+        }`}
+      >
+        Profil
+      </Link>
     </div>
   );
 }
