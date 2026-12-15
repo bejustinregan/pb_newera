@@ -17,7 +17,8 @@ import { Tabs } from "./tabs";
 // Datanya dijaga tetap baru oleh LiveUpdates.
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
+    // pb besar: ruang untuk menu yang melayang di bawah layar
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-6 pb-40 sm:px-6">
       <Header />
       <Tabs
         panels={{

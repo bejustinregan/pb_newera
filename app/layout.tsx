@@ -19,8 +19,9 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "PB New Era" },
 };
 
-// Warna bar atas HP ikut bagian atas gambar latar
-export const viewport: Viewport = { themeColor: "#0d0d0d" };
+// Warna bar atas HP ikut bagian atas gambar latar.
+// viewportFit cover: menu bawah bisa menghindari garis home iPhone lewat safe-area-inset.
+export const viewport: Viewport = { themeColor: "#0d0d0d", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

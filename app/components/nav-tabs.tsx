@@ -3,12 +3,50 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const iconProps = {
+  width: 22,
+  height: 22,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
+
 const MENU = [
-  { href: "/", label: "Jadwal" },
-  { href: "/history", label: "History" },
-  { href: "/leaderboard", label: "Leaderboard" },
+  {
+    href: "/",
+    label: "Jadwal",
+    icon: (
+      <svg {...iconProps}>
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+      </svg>
+    ),
+  },
+  {
+    href: "/history",
+    label: "History",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 7.5V12l3 2" />
+      </svg>
+    ),
+  },
+  {
+    href: "/leaderboard",
+    label: "Leaderboard",
+    icon: (
+      <svg {...iconProps}>
+        <path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 14v3M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5" />
+      </svg>
+    ),
+  },
 ];
 
+// Menu utama ala aplikasi HP: melayang di bawah layar
 export function NavTabs() {
   const pathname = usePathname();
   const active = MENU.findIndex(({ href }) => href === pathname);
@@ -16,29 +54,32 @@ export function NavTabs() {
   return (
     <nav
       aria-label="Menu utama"
-      className="rounded-xl bg-black/5 p-1 text-center text-sm font-medium dark:bg-white/10"
+      className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
-      <div className="relative grid grid-cols-3">
-        {/* Penanda tab aktif yang bergeser. Hilang di halaman di luar menu ini. */}
-        <span
-          aria-hidden="true"
-          style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}
-          className={`absolute inset-y-0 left-0 w-1/3 rounded-lg bg-background shadow-sm transition duration-200 motion-reduce:transition-none ${
-            active < 0 ? "opacity-0" : ""
-          }`}
-        />
-        {MENU.map(({ href, label }, i) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={i === active ? "page" : undefined}
-            className={`relative rounded-lg py-2 transition ${
-              i === active ? "" : "opacity-60 hover:opacity-100"
+      <div className="mx-auto max-w-md rounded-full border border-black/10 bg-background/80 p-1.5 shadow-lg shadow-black/30 backdrop-blur-xl dark:border-white/10">
+        <div className="relative grid grid-cols-3 text-center text-[11px] font-medium">
+          {/* Penanda tab aktif yang bergeser. Hilang di halaman di luar menu ini. */}
+          <span
+            aria-hidden="true"
+            style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}
+            className={`absolute inset-y-0 left-0 w-1/3 rounded-full bg-black/5 transition duration-200 motion-reduce:transition-none dark:bg-white/10 ${
+              active < 0 ? "opacity-0" : ""
             }`}
-          >
-            {label}
-          </Link>
-        ))}
+          />
+          {MENU.map(({ href, label, icon }, i) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={i === active ? "page" : undefined}
+              className={`relative flex flex-col items-center gap-0.5 rounded-full py-2 transition ${
+                i === active ? "" : "opacity-60 hover:opacity-100"
+              }`}
+            >
+              {icon}
+              {label}
+            </Link>
+          ))}
+        </div>
       </div>
     </nav>
   );

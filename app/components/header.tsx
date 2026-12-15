@@ -6,9 +6,9 @@ import { countUnread } from "@/lib/notifications";
 
 export function Header() {
   return (
-    <header className="flex flex-col gap-4">
+    <>
       {/* min-h-10 = tinggi ikon profil, supaya halaman tidak bergeser saat ikonnya muncul */}
-      <div className="flex min-h-10 items-center justify-between gap-3">
+      <header className="flex min-h-10 items-center justify-between gap-3">
         <p className="flex shrink-0 items-center gap-2 text-lg font-semibold">
           <LogoMark />
           PB New Era
@@ -16,9 +16,9 @@ export function Header() {
         <Suspense>
           <UserMenu />
         </Suspense>
-      </div>
+      </header>
       <NavTabs />
-    </header>
+    </>
   );
 }
 

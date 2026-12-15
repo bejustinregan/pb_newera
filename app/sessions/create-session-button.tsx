@@ -9,13 +9,14 @@ type Props = {
   hasBankAccount: boolean;
 };
 
-// Tombol + yang melayang di pojok kanan bawah, sejajar dengan lebar konten
+// Tombol + yang melayang di pojok kanan bawah, tepat di atas menu bawah,
+// sejajar dengan lebar konten
 export function CreateSessionButton({ today, hasBankAccount }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 mx-auto flex w-full max-w-md justify-end px-4 sm:px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+5.25rem)] z-40 mx-auto flex w-full max-w-md justify-end px-4 sm:px-6">
         <button
           type="button"
           aria-label="Buat jadwal"
