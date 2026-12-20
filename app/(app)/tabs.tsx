@@ -1,11 +1,11 @@
 "use client";
 
 import { Activity, useLayoutEffect, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useActivePath } from "@/app/components/use-active-path";
 
 // Menampilkan panel sesuai alamat halaman. Panel lain tetap ada tapi disembunyikan.
 export function Tabs({ panels }: { panels: Record<string, ReactNode> }) {
-  const pathname = usePathname();
+  const pathname = useActivePath();
 
   // Semua tab berbagi satu halaman, jadi posisi gulir diatur ulang sendiri
   useLayoutEffect(() => {

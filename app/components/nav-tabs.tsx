@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useActivePath } from "@/app/components/use-active-path";
 
 const iconProps = {
   width: 22,
@@ -48,7 +48,7 @@ const MENU = [
 
 // Menu utama ala aplikasi HP: melayang di bawah layar
 export function NavTabs() {
-  const pathname = usePathname();
+  const pathname = useActivePath();
   const active = MENU.findIndex(({ href }) => href === pathname);
 
   return (
@@ -86,7 +86,7 @@ export function NavTabs() {
 }
 
 export function NotificationsLink({ unread }: { unread: number }) {
-  const active = usePathname() === "/notifications";
+  const active = useActivePath() === "/notifications";
 
   return (
     <Link
@@ -122,7 +122,7 @@ export function NotificationsLink({ unread }: { unread: number }) {
 
 // Ikon profil: huruf pertama dari nama
 export function ProfileLink({ name }: { name: string }) {
-  const pathname = usePathname();
+  const pathname = useActivePath();
   const active = pathname === "/profile" || pathname === "/admin";
 
   return (
